@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NVR · Consola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">◉</span>
+    <span class="brand-text">NVR<span class="brand-dim">/consola</span></span>
+  </div>
+  <div class="topbar-status">
+    <span id="clock" class="clock">--:--:--</span>
+    <span class="divider">·</span>
+    <span id="hostname" class="dim">—</span>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="panel storage-panel" aria-label="Almacenamiento">
+    <div class="panel-label">01 / almacenamiento</div>
+    <div class="storage-bar-track">
+      <div id="storageBar" class="storage-bar-fill" style="width:0%"></div>
+    </div>
+    <div class="storage-figures">
+      <span id="storageUsed">— usado</span>
+      <span id="storagePercent" class="mono-lg">—%</span>
+      <span id="storageFree">— libre</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Cámaras en vivo">
+    <div class="panel-label">02 / cámaras en vivo</div>
+    <div id="cameraGrid" class="camera-grid"></div>
+  </section>
+
+  <section class="panel" aria-label="Grabaciones">
+    <div class="panel-label">03 / grabaciones</div>
+    <div class="recordings-controls">
+      <select id="camSelect" class="select"></select>
+      <select id="dateSelect" class="select"></select>
+    </div>
+    <div id="recordingsList" class="recordings-list">
+      <p class="empty-state">Elegí una cámara y una fecha para ver las grabaciones.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Plantilla de una tarjeta de cámara (viewfinder) -->
+<template id="camera-tile-template">
+  <article class="camera-tile">
+    <div class="viewfinder">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+      <video class="camera-video" muted playsinline></video>
+      <div class="camera-overlay">
+        <span class="rec-dot"></span>
+        <span class="camera-name"></span>
+        <span class="camera-status"></span>
+      </div>
+    </div>
+  </article>
+</template>
+
+<!-- Plantilla de una fila de grabación -->
+<template id="recording-row-template">
+  <div class="recording-row">
+    <span class="rec-time mono"></span>
+    <span class="rec-size mono dim"></span>
+    <div class="rec-actions">
+      <a class="btn btn-ghost" download>descargar</a>
+      <button class="btn btn-danger" type="button">borrar</button>
+    </div>
+  </div>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

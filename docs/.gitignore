@@ -1,0 +1,5 @@
+node_modules/
+.env
+/videos/
+*.pem
+firmware/esp32cam/config.h

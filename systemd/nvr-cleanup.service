@@ -1,0 +1,9 @@
+[Unit]
+Description=Limpieza de grabaciones antiguas por % de uso de disco
+After=local-fs.target
+RequiresMountsFor=/videos
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/opt/mediamtx/cleanup_old_recordings.sh

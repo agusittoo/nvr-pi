@@ -1,0 +1,10 @@
+[Unit]
+Description=Corre la limpieza de grabaciones cada 15 minutos
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=nvr-cleanup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,219 @@
+/* =============================================================================
+   Tema: "consola de vigilancia" — inspirado en monitores CCTV/OSD analógicos.
+   Paleta:
+     --bg        #12151a  fondo principal (carbón azulado, no negro puro)
+     --panel     #1a1e26  paneles
+     --line      #2a2f3a  líneas/bordes
+     --amber     #ffb454  acento principal (fósforo ámbar de monitor analógico)
+     --amber-dim #8a5f2c  variantes atenuadas del acento
+     --slate     #6f89a8  acento secundario / info neutra
+     --ok        #6fcf97  estado "en línea"
+     --danger    #e0645a  estado / acciones destructivas
+   Tipografía:
+     IBM Plex Sans   → texto de interfaz, etiquetas
+     IBM Plex Mono   → datos, timestamps, cifras (como un OSD de cámara)
+   ============================================================================= */
+
+:root {
+  --bg: #12151a;
+  --panel: #1a1e26;
+  --line: #2a2f3a;
+  --amber: #ffb454;
+  --amber-dim: #8a5f2c;
+  --slate: #6f89a8;
+  --ok: #6fcf97;
+  --danger: #e0645a;
+  --text: #e7e9ee;
+  --text-dim: #7d8493;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  min-height: 100vh;
+}
+
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.mono-lg { font-family: 'IBM Plex Mono', monospace; font-size: 1.4rem; color: var(--amber); }
+.dim { color: var(--text-dim); }
+
+/* ---------- Topbar ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: 0.02em; }
+.brand-mark { color: var(--amber); text-shadow: 0 0 8px rgba(255,180,84,0.6); }
+.brand-dim { color: var(--text-dim); font-weight: 400; }
+.topbar-status { font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--text-dim); }
+.clock { color: var(--amber); }
+.divider { margin: 0 8px; opacity: 0.4; }
+
+/* ---------- Layout ---------- */
+.layout {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 16px;
+}
+.panel-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin-bottom: 12px;
+}
+
+/* ---------- Storage ---------- */
+.storage-bar-track {
+  height: 8px;
+  background: #0d0f13;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.storage-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+  transition: width 0.4s ease;
+}
+.storage-figures {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+/* ---------- Camera grid / viewfinder ---------- */
+.camera-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.camera-tile { position: relative; }
+.viewfinder {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #000;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.camera-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--amber);
+  opacity: 0.85;
+  z-index: 2;
+}
+.corner-tl { top: 6px; left: 6px; border-right: none; border-bottom: none; }
+.corner-tr { top: 6px; right: 6px; border-left: none; border-bottom: none; }
+.corner-bl { bottom: 6px; left: 6px; border-right: none; border-top: none; }
+.corner-br { bottom: 6px; right: 6px; border-left: none; border-top: none; }
+
+.camera-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: linear-gradient(0deg, rgba(0,0,0,0.75), transparent);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  z-index: 2;
+}
+.rec-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-dim);
+}
+.rec-dot.live {
+  background: var(--danger);
+  box-shadow: 0 0 6px var(--danger);
+  animation: pulse 1.6s infinite ease-in-out;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+.camera-name { font-weight: 600; }
+.camera-status { margin-left: auto; color: var(--text-dim); }
+.camera-status.online { color: var(--ok); }
+.camera-status.offline { color: var(--danger); }
+
+/* ---------- Recordings ---------- */
+.recordings-controls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.select {
+  background: #0d0f13;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  flex: 1;
+  min-width: 140px;
+}
+.recordings-list { display: flex; flex-direction: column; gap: 6px; }
+.recording-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #14171d;
+}
+.rec-time { color: var(--text); }
+.rec-size { margin-left: auto; }
+.rec-actions { display: flex; gap: 6px; }
+.empty-state { color: var(--text-dim); font-size: 0.9rem; }
+
+.btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  padding: 6px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  text-transform: lowercase;
+}
+.btn-ghost:hover { border-color: var(--slate); color: var(--slate); }
+.btn-danger { color: var(--danger); border-color: transparent; }
+.btn-danger:hover { border-color: var(--danger); }
+
+/* ---------- Responsive (celular) ---------- */
+@media (max-width: 480px) {
+  .layout { padding: 12px; gap: 14px; }
+  .topbar { padding: 10px 14px; }
+  .storage-figures { flex-wrap: wrap; gap: 4px; }
+  .recording-row { flex-wrap: wrap; }
+  .rec-size { margin-left: 0; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .rec-dot.live { animation: none; }
+  .storage-bar-fill { transition: none; }
+}

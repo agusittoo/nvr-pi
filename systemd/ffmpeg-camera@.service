@@ -1,0 +1,50 @@
+# =============================================================================
+# ffmpeg-camera@.service — Plantilla systemd. El "%i" se reemplaza por el
+# nombre de la cámara al habilitar, ej:
+#   systemctl enable --now ffmpeg-camera@camara1.service
+#
+# Cada instancia:
+#   1. Lee la URL MJPEG del ESP32-CAM desde /etc/nvr/<camara>.env
+#   2. La transcodifica a H.264 usando el encoder de hardware de la Pi
+#      (h264_v4l2m2m), evitando saturar la CPU.
+#   3. Publica el resultado como RTSP hacia MediaMTX (localhost:8554).
+# =============================================================================
+[Unit]
+Description=Puente ffmpeg (MJPEG ESP32-CAM -> RTSP MediaMTX) para %i
+After=network-online.target mediamtx.service
+Wants=network-online.target
+BindsTo=mediamtx.service
+
+[Service]
+Type=simple
+User=nvr
+Group=nvr
+EnvironmentFile=/etc/nvr/%i.env
+
+# -re                : lee el input a velocidad "real" (no todo lo rápido posible)
+# -fflags nobuffer    : reduce latencia de lectura del MJPEG de entrada
+# -i $CAMERA_SOURCE_URL : el stream MJPEG del ESP32-CAM (http://ip/stream)
+# -c:v h264_v4l2m2m   : encoder por hardware de la Raspberry Pi (bajo uso de CPU)
+# -b:v 1200k          : bitrate objetivo, ajustable según resolución/calidad
+# -g 20               : un keyframe cada 20 frames (~2s a 10fps) -> mejor
+#                       reproducción por segmentos y menor tamaño de archivo
+# -f rtsp             : formato de salida
+# $RTSP_TARGET         : rtsp://127.0.0.1:8554/<camara> (definido en el .env)
+ExecStart=/usr/bin/ffmpeg -hide_banner -loglevel warning \
+    -fflags nobuffer -re \
+    -i ${CAMERA_SOURCE_URL} \
+    -c:v h264_v4l2m2m -b:v 1200k -g 20 -pix_fmt yuv420p \
+    -an \
+    -f rtsp -rtsp_transport tcp ${RTSP_TARGET}
+
+Restart=always
+RestartSec=3
+# Si el ESP32-CAM se cae, ffmpeg también, y systemd lo reinicia solo:
+# ideal porque cuando la cámara vuelva a estar disponible, retoma sin
+# intervención manual.
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

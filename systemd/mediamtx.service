@@ -1,0 +1,30 @@
+[Unit]
+Description=MediaMTX (servidor RTSP/HLS/WebRTC + grabación NVR)
+After=network-online.target local-fs.target videos.mount
+Wants=network-online.target
+# Si /videos está en /etc/fstab, esta línea evita arrancar antes de que
+# el HDD esté montado (ajustar el nombre del mount unit si difiere).
+RequiresMountsFor=/videos
+
+[Service]
+Type=simple
+User=nvr
+Group=nvr
+WorkingDirectory=/opt/mediamtx
+ExecStart=/opt/mediamtx/mediamtx /opt/mediamtx/mediamtx.yml
+Restart=always
+RestartSec=3
+
+# Endurecimiento básico del servicio
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/videos /opt/mediamtx
+ProtectHome=true
+PrivateTmp=true
+
+# Prioriza este proceso levemente sobre tareas de fondo, ya que de él
+# depende la fluidez del stream en vivo.
+Nice=-2
+
+[Install]
+WantedBy=multi-user.target

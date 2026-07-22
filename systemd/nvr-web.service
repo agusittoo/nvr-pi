@@ -1,0 +1,20 @@
+[Unit]
+Description=Panel web NVR (Node/Express)
+After=network-online.target mediamtx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nvr
+Group=nvr
+WorkingDirectory=/opt/nvr-web
+EnvironmentFile=/opt/nvr-web/.env
+ExecStart=/usr/bin/node /opt/nvr-web/server.js
+Restart=always
+RestartSec=3
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

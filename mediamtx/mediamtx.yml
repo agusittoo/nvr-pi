@@ -1,0 +1,76 @@
+# =============================================================================
+# mediamtx.yml — Configuración del servidor de streaming + grabación
+# =============================================================================
+# Instalar MediaMTX en: /opt/mediamtx/
+# Este archivo va en:   /opt/mediamtx/mediamtx.yml
+#
+# MediaMTX recibe el stream RTSP que publica ffmpeg (una instancia por cámara,
+# ver systemd/ffmpeg-camera@.service) y:
+#   - lo graba a disco en segmentos de tiempo fijo
+#   - lo sirve a los clientes (celular/PC) en RTSP, HLS y WebRTC
+# =============================================================================
+
+###############################################################################
+# Configuración global
+###############################################################################
+
+logLevel: info
+logDestinations: [stdout]
+
+# Puertos de los distintos protocolos de salida
+rtspAddress: :8554
+rtmpAddress: :1935
+hlsAddress: :8888
+webrtcAddress: :8889
+apiAddress: :9997     # API HTTP interna que usa el panel web para consultar estado
+
+# La API queda escuchando solo en localhost a nivel de firewall (ver docs/SECURITY.md);
+# aquí la dejamos habilitada para que el panel Node.js pueda consultarla.
+api: yes
+
+# HLS: usamos "always remux" para que quede disponible ni bien el stream llega,
+# sin esperar a que un cliente lo pida (así el panel puede mostrarlo al instante)
+hlsAlwaysRemux: yes
+hlsSegmentCount: 4
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+hlsVariant: lowLatency
+
+###############################################################################
+# Paths (cámaras)
+###############################################################################
+# Cada "path" corresponde a una cámara. ffmpeg publica en:
+#   rtsp://127.0.0.1:8554/camara1
+#   rtsp://127.0.0.1:8554/camara2
+#   ...
+#
+# Para agregar una cámara nueva: copiar el bloque "camara1", cambiar el nombre,
+# y crear la instancia systemd correspondiente (ver scripts/add_camera.sh).
+
+paths:
+  camara1:
+    # Grabación nativa de MediaMTX
+    record: yes
+    recordPath: /videos/camara1/%Y-%m-%d/%H-%M-%S-%f
+    recordFormat: fmp4          # fragmented mp4: permite reproducir el archivo
+                                 # aunque el proceso se corte a mitad de grabación
+    recordSegmentDuration: 10m  # un archivo nuevo cada 10 minutos
+    recordDeletAfter: 720h      # borrado nativo de respaldo a los 30 días
+                                 # (la limpieza real por % de disco la hace
+                                 # scripts/cleanup_old_recordings.sh, ver abajo)
+
+  camara2:
+    record: yes
+    recordPath: /videos/camara2/%Y-%m-%d/%H-%M-%S-%f
+    recordFormat: fmp4
+    recordSegmentDuration: 10m
+    recordDeletAfter: 720h
+
+  # camara3, camara4... agregar acá siguiendo el mismo patrón.
+  # scripts/add_camera.sh automatiza este paso.
+
+  # Path comodín: si alguien publica un stream con un nombre no listado
+  # arriba, igual se acepta y graba, pero es recomendable declararlas
+  # explícitamente por claridad y para configurar retención por cámara.
+  all_others:
+    record: no
